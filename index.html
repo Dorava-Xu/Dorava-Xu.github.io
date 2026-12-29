@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerald (Guojie) Xu — Unity Gameplay Engineer & Technical Artist</title>
+<meta name="description" content="London-based Unity Gameplay Engineer & Technical Artist. 14 shipped iOS & Steam titles, Unity 6 URP shaders, Godot 4 C#, GPU compute fluid solver, and automated asset QA tooling.">
+<style>
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --arc-shell: #eae8e1;
+    --arc-sidebar: #eae8e1;
+    --arc-canvas: #fcfbf8;
+    --arc-surface: #ffffff;
+    --arc-surface-alt: #f4f2ec;
+    --arc-pill-hover: rgba(24, 24, 27, 0.055);
+    --arc-pill-active: #ffffff;
+    --arc-border: rgba(24, 24, 27, 0.09);
+    --arc-border-strong: rgba(24, 24, 27, 0.16);
+    --text-primary: #17181c;
+    --text-secondary: #4e535e;
+    --text-muted: #747a86;
+    --accent: #1d5b4c;
+    --accent-soft: rgba(29, 91, 76, 0.10);
+    --accent-ink: #16493d;
+    --blue-accent: #1e5ea8;
+    --shadow-canvas: 0 2px 14px rgba(18, 22, 28, 0.06), 0 0 0 1px rgba(24, 24, 27, 0.07);
+    --shadow-pill: 0 1px 3px rgba(18, 22, 28, 0.08), 0 0 0 1px rgba(24, 24, 27, 0.06);
+    --shadow-card: 0 2px 10px rgba(18, 22, 28, 0.04);
+    --code-bg: #f1efe9;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --arc-shell: #0f1218;
+    --arc-sidebar: #0f1218;
+    --arc-canvas: #151922;
+    --arc-surface: #1b202b;
+    --arc-surface-alt: #212734;
+    --arc-pill-hover: rgba(255, 255, 255, 0.06);
+    --arc-pill-active: #252c3b;
+    --arc-border: rgba(255, 255, 255, 0.085);
+    --arc-border-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #f1f3f7;
+    --text-secondary: #adb5c4;
+    --text-muted: #7f899c;
+    --accent: #4ec4a3;
+    --accent-soft: rgba(78, 196, 163, 0.14);
+    --accent-ink: #72dec0;
+    --blue-accent: #68b0ff;
+    --shadow-canvas: 0 8px 30px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.24);
+    --code-bg: #11151d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--arc-shell);
+    color: var(--text-primary);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    transition: background-color 0.22s ease, color 0.22s ease;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+  img, video { display: block; max-width: 100%; }
+
+  /* Arc Browser Outer Frame */
+  .arc-shell {
+    display: flex;
+    min-height: 100vh;
+    padding: 10px;
+    gap: 10px;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+  .arc-sidebar {
+    width: 264px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 10px;
+    height: calc(100vh - 20px);
+    display: flex;
+    flex-direction: column;
+    padding: 8px 8px 10px;
+    gap: 12px;
+    overflow-y: auto;
+    transition: width 0.22s ease, opacity 0.2s ease, padding 0.22s ease;
+  }
+  .arc-shell.sidebar-collapsed .arc-sidebar {
+    width: 0;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .arc-win-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2px 4px 4px;
+  }
+  .arc-dots { display: flex; gap: 6px; align-items: center; }
+  .arc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--arc-border-strong); }
+  .arc-icon-btn {
+    width: 28px; height: 28px; border-radius: 8px; display: inline-flex;
+    align-items: center; justify-content: center; color: var(--text-secondary);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .arc-icon-btn:hover { background: var(--arc-pill-hover); color: var(--text-primary); }
+  .arc-url-bar {
+    display: flex; align-items: center; gap: 8px; padding: 7px 11px;
+    border-radius: 10px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); font-size: 12px; color: var(--text-secondary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .arc-status-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #22a06b; flex-shrink: 0;
+  }
+  .arc-url-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .arc-identity {
+    padding: 12px; border-radius: 12px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border);
+  }
+  .arc-name { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
+  .arc-role { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .arc-visa {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .arc-section-lbl {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-muted); padding: 0 8px;
+  }
+  .arc-pinned-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  }
+  .arc-pin {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 8px; border-radius: 11px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); font-size: 12px; font-weight: 600;
+    color: var(--text-primary); transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .arc-pin:hover { transform: translateY(-1px); box-shadow: var(--shadow-pill); }
+  .arc-nav { display: flex; flex-direction: column; gap: 3px; }
+  .arc-tab {
+    display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+    border-radius: 10px; font-size: 13px; font-weight: 500;
+    color: var(--text-secondary); transition: background 0.15s ease, color 0.15s ease;
+  }
+  .arc-tab:hover { background: var(--arc-pill-hover); color: var(--text-primary); }
+  .arc-tab.active {
+    background: var(--arc-pill-active); color: var(--text-primary);
+    font-weight: 600; box-shadow: var(--shadow-pill);
+  }
+  .arc-tab-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; color: var(--text-muted); width: 18px; flex-shrink: 0;
+  }
+  .arc-tab.active .arc-tab-num { color: var(--accent); font-weight: 700; }
+  .arc-divider { height: 1px; background: var(--arc-border); margin: 2px 6px; }
+  .arc-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .theme-switch {
+    display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px;
+    background: var(--arc-surface-alt); border: 1px solid var(--arc-border);
+  }
+  .theme-btn {
+    padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    color: var(--text-secondary); transition: background 0.16s ease, color 0.16s ease;
+  }
+  .theme-btn.active {
+    background: var(--arc-pill-active); color: var(--text-primary);
+    box-shadow: var(--shadow-pill);
+  }
+  .arc-quick-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 10px; border-radius: 9px; font-size: 12px; color: var(--text-secondary);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .arc-quick-link:hover { background: var(--arc-pill-hover); color: var(--text-primary); }
+  /* Main Elevated Arc Canvas */
+  .arc-main {
+    flex: 1; min-width: 0;
+    background: var(--arc-canvas);
+    border-radius: 16px;
+    box-shadow: var(--shadow-canvas);
+    padding: 36px 44px 56px;
+    transition: background-color 0.22s ease;
+  }
+  .canvas-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 28px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--arc-border);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sidebar-restore-btn {
+    display: none; align-items: center; gap: 6px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid var(--arc-border);
+    background: var(--arc-surface); font-size: 12px; font-weight: 600;
+  }
+  .arc-shell.sidebar-collapsed .sidebar-restore-btn { display: inline-flex; }
+  .breadcrumb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    background: var(--arc-surface); border: 1px solid var(--arc-border);
+    color: var(--text-primary); transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .pill-btn:hover { transform: translateY(-1px); border-color: var(--arc-border-strong); }
+  .pill-btn.primary {
+    background: var(--text-primary); color: var(--arc-canvas); border-color: transparent;
+  }
+  .hero-block { margin-bottom: 26px; }
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent-ink); margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(28px, 3.4vw, 42px); font-weight: 750;
+    letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 12px;
+  }
+  .hero-sub {
+    font-size: 15.5px; color: var(--text-secondary); max-width: 780px; line-height: 1.62;
+  }
+  .metric-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px; margin: 22px 0 28px;
+  }
+  .metric-card {
+    padding: 14px 16px; border-radius: 12px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); box-shadow: var(--shadow-card);
+  }
+  .metric-val { font-size: 22px; font-weight: 750; letter-spacing: -0.025em; }
+  .metric-lbl { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Sections */
+  section.block { padding: 38px 0; border-top: 1px solid var(--arc-border); }
+  section.block:first-of-type { border-top: none; padding-top: 0; }
+  .sec-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .sec-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent-ink); margin-bottom: 4px;
+  }
+  h2 { font-size: clamp(21px, 2.2vw, 27px); font-weight: 700; letter-spacing: -0.02em; }
+  .sec-desc { font-size: 14px; color: var(--text-secondary); max-width: 740px; margin-top: 5px; }
+
+  /* Media Frames & Video */
+  .media-card {
+    border-radius: 14px; overflow: hidden; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); box-shadow: var(--shadow-card);
+  }
+  .video-wrap { background: #0b0f14; aspect-ratio: 16 / 9; position: relative; }
+  .video-wrap video { width: 100%; height: 100%; object-fit: cover; }
+  .media-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; background: var(--arc-surface);
+    border-top: 1px solid var(--arc-border); flex-wrap: wrap;
+  }
+  .media-bar-title { font-size: 13.5px; font-weight: 650; }
+  .media-bar-meta { font-size: 12px; color: var(--text-muted); }
+  /* Two-Column Feature + Curtain Comparison */
+  .split-2 {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 16px; margin-top: 16px; align-items: stretch;
+  }
+  .curtain {
+    position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+    user-select: none; cursor: ew-resize; background: #10141a;
+  }
+  .curtain img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    pointer-events: none;
+  }
+  .curtain-top { clip-path: inset(0 48% 0 0); }
+  .curtain-line {
+    position: absolute; top: 0; bottom: 0; left: 52%; width: 2px;
+    background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+  .curtain-knob {
+    position: absolute; top: 50%; left: 52%; transform: translate(-50%, -50%);
+    width: 34px; height: 34px; border-radius: 50%; background: #ffffff; color: #111;
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+    font-weight: 700; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); pointer-events: none;
+  }
+  .curtain-badge {
+    position: absolute; top: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(15, 18, 24, 0.72); color: #fff; font-size: 11px; font-weight: 600;
+    backdrop-filter: blur(6px); pointer-events: none;
+  }
+  .curtain-badge.left { left: 12px; }
+  .curtain-badge.right { right: 12px; }
+
+  /* Technical Pipeline Panel */
+  .pipe-card {
+    padding: 20px 22px; border-radius: 14px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .pipe-head { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .pipe-steps { display: flex; flex-direction: column; gap: 10px; }
+  .pipe-step {
+    padding: 11px 13px; border-radius: 10px; background: var(--arc-surface-alt);
+    border: 1px solid var(--arc-border);
+  }
+  .pipe-step-title {
+    font-size: 12.5px; font-weight: 700; color: var(--text-primary);
+    display: flex; align-items: center; gap: 7px; margin-bottom: 3px;
+  }
+  .pipe-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; padding: 1px 6px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .pipe-step p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; padding: 3px 8px; border-radius: 7px;
+    background: var(--code-bg); border: 1px solid var(--arc-border);
+    color: var(--text-secondary);
+  }
+
+  /* Interactive Stage Switcher (UI Shader Lab & EcoWaterLab) */
+  .stage-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .stage-tab {
+    padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    background: var(--arc-surface); border: 1px solid var(--arc-border);
+    color: var(--text-secondary); transition: all 0.15s ease;
+  }
+  .stage-tab:hover { border-color: var(--arc-border-strong); color: var(--text-primary); }
+  .stage-tab.active {
+    background: var(--text-primary); color: var(--arc-canvas); border-color: transparent;
+  }
+  .stage-viewport {
+    position: relative; aspect-ratio: 16 / 9; background: #0e1218;
+    cursor: zoom-in; overflow: hidden;
+  }
+  .stage-viewport img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.18s ease; }
+  .zoom-hint {
+    position: absolute; right: 12px; bottom: 12px; padding: 5px 10px;
+    border-radius: 8px; background: rgba(15, 18, 24, 0.72); color: #fff;
+    font-size: 11.5px; font-weight: 600; backdrop-filter: blur(6px);
+  }
+  .thumb-strip {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px; margin-top: 10px;
+  }
+  .thumb-strip.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .thumb-btn {
+    border-radius: 10px; overflow: hidden; border: 2px solid transparent;
+    background: var(--arc-surface); text-align: left;
+    box-shadow: 0 0 0 1px var(--arc-border); transition: all 0.15s ease;
+  }
+  .thumb-btn img { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; }
+  .thumb-cap {
+    padding: 6px 8px; font-size: 11px; font-weight: 600; color: var(--text-secondary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .thumb-btn.active { border-color: var(--accent); }
+  .thumb-btn.active .thumb-cap { color: var(--text-primary); }
+  /* Commercial Releases Grid */
+  .steam-feature {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding: 18px 20px; border-radius: 14px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); box-shadow: var(--shadow-card);
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .steam-meta h3 { font-size: 16px; font-weight: 700; }
+  .steam-meta p { font-size: 13px; color: var(--text-secondary); margin-top: 3px; max-width: 680px; }
+  .app-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
+  }
+  .app-card {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 12px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .app-card:hover { transform: translateY(-2px); border-color: var(--arc-border-strong); }
+  .app-icon {
+    width: 48px; height: 48px; border-radius: 11px; flex-shrink: 0;
+    object-fit: cover; border: 1px solid var(--arc-border);
+  }
+  .app-info { min-width: 0; flex: 1; }
+  .app-title {
+    font-size: 13px; font-weight: 650; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .app-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+  .app-link-tag {
+    display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 600;
+    color: var(--blue-accent);
+  }
+
+  /* Core Systems & Tooling Grid (V4 Option 1: Uniform 3-Column Pure Engineering Matrix) */
+  .sys-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+    align-items: stretch;
+  }
+  .sys-card {
+    padding: 20px 21px; border-radius: 14px; background: var(--arc-surface);
+    border: 1px solid var(--arc-border); box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sys-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .sys-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; }
+  .sys-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.56; }
+  .sys-foot { margin-top: auto; padding-top: 8px; display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .eng-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+
+  .qa-banner {
+    margin-top: 18px; padding: 22px 24px; border-radius: 14px;
+    background: var(--arc-surface); border: 1px solid var(--arc-border);
+    box-shadow: var(--shadow-card);
+  }
+  .qa-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .qa-grid-3 {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  }
+  .qa-step-card {
+    padding: 15px 16px; border-radius: 11px; background: var(--arc-surface-alt);
+    border: 1px solid var(--arc-border); display: flex; flex-direction: column; gap: 7px;
+  }
+  .qa-step-card p { font-size: 12.6px; color: var(--text-secondary); line-height: 1.55; }
+  .qa-note {
+    margin-top: 14px; padding: 11px 14px; border-radius: 10px;
+    background: var(--arc-surface-alt); border: 1px solid var(--arc-border);
+    font-size: 12.2px; color: var(--text-secondary);
+  }
+  .foot-bar {
+    margin-top: 38px; padding-top: 20px; border-top: 1px solid var(--arc-border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--text-muted);
+  }
+
+  /* Lightbox & Toast */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 90; background: rgba(8, 10, 14, 0.88);
+    display: none; align-items: center; justify-content: center; padding: 24px;
+    backdrop-filter: blur(8px);
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-inner { max-width: 1280px; width: 100%; text-align: center; }
+  .lightbox-inner img {
+    max-height: 82vh; margin: 0 auto; border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+  .lightbox-cap { color: rgba(255, 255, 255, 0.9); font-size: 13.5px; margin-top: 12px; }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 95;
+    padding: 10px 15px; border-radius: 10px; background: var(--text-primary);
+    color: var(--arc-canvas); font-size: 12.5px; font-weight: 600;
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Mobile Drawer & Responsive */
+  .mobile-bar {
+    display: none; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--arc-shell); position: sticky; top: 0; z-index: 40;
+    border-bottom: 1px solid var(--arc-border);
+  }
+  @media (max-width: 1080px) {
+    .split-2, .sys-grid, .qa-grid-3 { grid-template-columns: 1fr; }
+    .metric-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .mobile-bar { display: flex; }
+    .arc-shell { padding: 8px; flex-direction: column; }
+    .canvas-topbar { flex-wrap: wrap; gap: 10px; }
+    .arc-sidebar {
+      position: fixed; left: 8px; top: 56px; bottom: 8px; z-index: 60;
+      width: 280px; height: auto; border-radius: 14px;
+      background: var(--arc-shell); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--arc-border-strong);
+      transform: translateX(-115%); transition: transform 0.22s ease;
+    }
+    .arc-sidebar.mobile-open { transform: translateX(0); }
+    .arc-main { padding: 20px 16px 36px; border-radius: 14px; }
+    .sys-grid { grid-template-columns: 1fr; }
+    .thumb-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .thumb-strip.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="mobile-bar">
+  <button class="pill-btn" id="mobileMenuBtn" type="button">&#9776; Spaces</button>
+  <span style="font-weight:700;font-size:13.5px;">Gerald Xu</span>
+  <button class="pill-btn" id="mobileThemeBtn" type="button">Theme</button>
+</div>
+
+<div class="arc-shell" id="arcShell">
+  <aside class="arc-sidebar" id="arcSidebar" aria-label="Arc Portfolio Navigation">
+    <div class="arc-win-row">
+      <div class="arc-dots" aria-hidden="true">
+        <span class="arc-dot"></span><span class="arc-dot"></span><span class="arc-dot"></span>
+      </div>
+      <button class="arc-icon-btn" id="collapseBtn" type="button" title="Toggle Arc Sidebar">&#9703;</button>
+    </div>
+
+    <div class="arc-url-bar">
+      <span class="arc-status-dot" title="Available · Full UK Right to Work"></span>
+      <span class="arc-url-text">dorava-xu.github.io</span>
+    </div>
+
+    <div class="arc-identity">
+      <div class="arc-name">Gerald (Guojie) Xu</div>
+      <div class="arc-role">Unity Gameplay &amp; Technical Artist</div>
+      <div class="arc-visa">London, UK &middot; Right to Work</div>
+    </div>
+
+    <div class="arc-section-lbl">Pinned Essentials</div>
+    <div class="arc-pinned-grid">
+      <a class="arc-pin" href="https://github.com/Dorava-Xu" target="_blank" rel="noopener">GitHub &#8599;</a>
+      <a class="arc-pin" href="https://www.linkedin.com/in/gerald-guojie-xu-22a07b377/" target="_blank" rel="noopener">LinkedIn &#8599;</a>
+      <a class="arc-pin" href="https://store.steampowered.com/app/3085010/" target="_blank" rel="noopener">Steam &#8599;</a>
+      <button class="arc-pin" id="copyEmailPin" type="button">Email</button>
+    </div>
+
+    <div class="arc-divider"></div>
+    <div class="arc-section-lbl">Portfolio Space</div>
+    <nav class="arc-nav" id="arcNav">
+      <a class="arc-tab active" href="#overview" data-sec="overview"><span class="arc-tab-num">01</span>GardenAutoChess</a>
+      <a class="arc-tab" href="#uishaders" data-sec="uishaders"><span class="arc-tab-num">02</span>UI Shader Lab</a>
+      <a class="arc-tab" href="#ecowater" data-sec="ecowater"><span class="arc-tab-num">03</span>EcoWaterLab &middot; 6 Biomes</a>
+      <a class="arc-tab" href="#shipped" data-sec="shipped"><span class="arc-tab-num">04</span>14 Shipped Titles</a>
+      <a class="arc-tab" href="#systems" data-sec="systems"><span class="arc-tab-num">05</span>Systems &amp; QA Tooling</a>
+    </nav>
+
+    <div class="arc-bottom">
+      <div class="arc-divider"></div>
+      <a class="arc-quick-link" href="https://dorava-xu.github.io/chain-crush-puzzle/" target="_blank" rel="noopener">
+        <span>Play Chain Crush (WebGL)</span><span>&#8599;</span>
+      </a>
+      <a class="arc-quick-link" href="https://apps.apple.com/us/developer/true-introvert-beijing-technology-co-ltd/id1719932266" target="_blank" rel="noopener">
+        <span>App Store Studio Catalog</span><span>&#8599;</span>
+      </a>
+      <div class="theme-switch" role="group" aria-label="Color Theme">
+        <button class="theme-btn active" id="btnLight" type="button">&#9728; Light</button>
+        <button class="theme-btn" id="btnDark" type="button">&#9790; Dark</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="arc-main">
+    <div class="canvas-topbar">
+      <div class="topbar-left">
+        <button class="sidebar-restore-btn" id="restoreBtn" type="button">&#9703; Sidebar</button>
+        <span class="breadcrumb">portfolio / unity-6-urp &middot; godot-4-csharp &middot; london-uk</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="pill-btn" id="copyEmailTop" type="button">gdorava@gmail.com</button>
+        <a class="pill-btn primary" href="https://github.com/Dorava-Xu" target="_blank" rel="noopener">Explore GitHub &#8599;</a>
+      </div>
+    </div>
+
+    <!-- 01 · OVERVIEW & GARDENAUTOCHESS -->
+    <section class="block" id="overview">
+      <div class="hero-block">
+        <div class="eyebrow">London, UK &middot; Full Right to Work (Partner Visa &middot; No Sponsorship Required)</div>
+        <h1>Unity Gameplay Engineer &amp; Technical Artist</h1>
+        <p class="hero-sub">
+          4.5+ years shipping commercial Unity C# games (13 live Apple App Store titles + 1 Steam release) alongside deep real-time graphics engineering across Unity 6 URP, Godot 4 C#, custom HLSL UI &amp; water shaders, GPU compute physics, and automated asset QA pipelines.
+        </p>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-val">14</div><div class="metric-lbl">Shipped Commercial Titles (iOS &amp; Steam)</div></div>
+        <div class="metric-card"><div class="metric-val">422 FPS</div><div class="metric-lbl">Custom 64-Col Shallow-Water UI Shaders</div></div>
+        <div class="metric-card"><div class="metric-val">300 FPS</div><div class="metric-lbl">Unity 6 URP Caustic Pool Architecture</div></div>
+        <div class="metric-card"><div class="metric-val">144 / 144</div><div class="metric-lbl">GPU Fluid Solver EditMode Unit Tests</div></div>
+      </div>
+
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">01 &middot; Flagship Showcase</div>
+          <h2>GardenAutoChess — Floating Water-Town Strategy &amp; Scene Tooling</h2>
+          <p class="sec-desc">Full real-time 1080p gameplay capture plus interactive Day / Dusk atmosphere comparison built in Unity 6 URP and ported to Godot 4 C#.</p>
+        </div>
+        <a class="pill-btn" href="https://github.com/Dorava-Xu/GardenAutoChess" target="_blank" rel="noopener">Repository &#8599;</a>
+      </div>
+
+      <div class="media-card">
+        <div class="video-wrap">
+          <video controls playsinline preload="metadata" poster="assets/media/garden_02_grand_town_dusk.jpg">
+            <source src="assets/video/garden_autochess_showcase_1080p_stream.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="media-bar">
+          <span class="media-bar-title">GardenAutoChess &mdash; Full Gameplay &amp; Build Showcase (1080p Real-Time Capture)</span>
+          <span class="media-bar-meta">Unity 6 URP &middot; 40&times;40 Grid Auto-Stitching &middot; Custom Build VFX &amp; Dusk Lighting</span>
+        </div>
+      </div>
+      <div class="split-2">
+        <div class="media-card">
+          <div class="curtain" id="gardenCurtain" aria-label="Drag to compare Day and Dusk lighting">
+            <img src="assets/media/garden_02_grand_town_dusk.jpg" alt="GardenAutoChess Dusk lighting">
+            <img class="curtain-top" id="gardenCurtainTop" src="assets/media/garden_01_grand_town_day.jpg" alt="GardenAutoChess Day lighting">
+            <div class="curtain-line" id="gardenCurtainLine"></div>
+            <div class="curtain-knob" id="gardenCurtainKnob">&harr;</div>
+            <span class="curtain-badge left">Daytime Sunlit</span>
+            <span class="curtain-badge right">Dusk Lanterns</span>
+          </div>
+          <div class="media-bar">
+            <span class="media-bar-title">Interactive Day &harr; Dusk Atmosphere Comparison</span>
+            <span class="media-bar-meta">Drag slider horizontally</span>
+          </div>
+        </div>
+
+        <div class="pipe-card">
+          <div class="pipe-head">Scene &amp; Rendering Technical Pipeline</div>
+          <div class="pipe-steps">
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">01</span>Zero-GC 40&times;40 Spatial Grid &amp; Batching</div>
+              <p>Bitmask tile auto-stitching updates canals, bridges, and rooftop lantern emitters with pooled draw batches and SRP Batcher compatibility.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">02</span>Custom URP Stylized Water &amp; Dusk Lighting</div>
+              <p>Dual-layer koi-pond shimmer, analytical height fog, warm emissive window masks, and foliage vertex wind sway tuned for 111+ FPS.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">03</span>Standalone GardenSceneBuilder (339 Commits)</div>
+              <p>Custom Unity 6 level-design tool featuring terrain-conforming splines, symmetry brushes, QEM decimation, and deterministic prefab export.</p>
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="chip">Unity 6 URP</span>
+            <span class="chip">Godot 4 C#</span>
+            <span class="chip">SRP Batcher</span>
+            <span class="chip">HLSL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · GARDEN UI SHADER LAB -->
+    <section class="block" id="uishaders">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">02 &middot; Live Runtime UI Shader Workbench</div>
+          <h2>Garden UI Shader Lab — 5 Custom HLSL UI Shaders &amp; 155-Param Live Tuner</h2>
+          <p class="sec-desc">Captured directly from the live Unity 6 <code>UiShaderLab</code> runtime workbench running at 422 FPS — featuring real-time shallow-water physics, volumetric gilded buttons, 2D metaball capsules, 5-tier Song Porcelain cards, and procedural spring-rigged vector UI.</p>
+        </div>
+      </div>
+
+      <div class="stage-tabs" id="uiTabs">
+        <button class="stage-tab active" data-idx="0" type="button">01 &middot; Shallow-Water &amp; Gold Dust</button>
+        <button class="stage-tab" data-idx="1" type="button">02 &middot; Volumetric Gold Button</button>
+        <button class="stage-tab" data-idx="2" type="button">03 &middot; Dewdrop Metaball SDF</button>
+        <button class="stage-tab" data-idx="3" type="button">04 &middot; 5-Tier Song Porcelain Card</button>
+        <button class="stage-tab" data-idx="4" type="button">05 &middot; 28-Layer Spring Vector UI</button>
+      </div>
+
+      <div class="split-2">
+        <div>
+          <div class="media-card">
+            <div class="stage-viewport" id="uiStageViewport">
+              <img id="uiStageImg" src="assets/media/uishader_01_liquid_coin.jpg" alt="Garden UI Shader Lab live capture">
+              <span class="zoom-hint">Click to inspect 1:1 &#8599;</span>
+            </div>
+            <div class="media-bar">
+              <span class="media-bar-title" id="uiStageTitle">01 &middot; 64-Column Shallow-Water PDE &amp; Xuan-Paper Gold Dust (422 FPS)</span>
+              <span class="media-bar-meta" id="uiStageMeta">Live Unity 6 UiShaderLab &middot; 155 real-time sliders</span>
+            </div>
+          </div>
+          <div class="thumb-strip" id="uiThumbs">
+            <button class="thumb-btn active" data-idx="0" type="button"><img src="assets/media/uishader_01_liquid_coin.jpg" alt="Shallow-Water Liquid"><div class="thumb-cap">01 Shallow-Water</div></button>
+            <button class="thumb-btn" data-idx="1" type="button"><img src="assets/media/uishader_02_gold_button.jpg" alt="Volumetric Gold Button"><div class="thumb-cap">02 Gold Button</div></button>
+            <button class="thumb-btn" data-idx="2" type="button"><img src="assets/media/uishader_03_dew_metaball.jpg" alt="Dewdrop Metaball SDF"><div class="thumb-cap">03 Dew Metaball</div></button>
+            <button class="thumb-btn" data-idx="3" type="button"><img src="assets/media/uishader_04_pearl_card.jpg" alt="Song Porcelain Pearl Card"><div class="thumb-cap">04 Pearl Card</div></button>
+            <button class="thumb-btn" data-idx="4" type="button"><img src="assets/media/uishader_05_vector_rig.jpg" alt="Spring Vector Characters"><div class="thumb-cap">05 Vector Rig</div></button>
+          </div>
+        </div>
+
+        <div class="pipe-card">
+          <div class="pipe-head">UI Shader Technical Pipeline</div>
+          <div class="pipe-steps">
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">01</span>Dedicated 3D Perspective UI Overlay Camera</div>
+              <p>Layer 28 perspective camera (FOV 20&deg;) drives true 3D tilt parallax, bevel lip thickness, and card break-frame rotations without distorting gameplay cameras.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">02</span>Custom HLSL Physics, Analytic SDF &amp; Diffraction</div>
+              <p>64-column 1D shallow-water heightfield with Beer-Lambert absorption, smooth-min (<code>smin</code>) dewdrop metaball bridges, and 2-pass mother-of-pearl spectral dispersion across 5 rarity tiers.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">03</span>Zero-Alloc 155-Parameter Live Tuning Workbench</div>
+              <p><code>MaterialPropertyBlock</code> uniform updates &amp; JSON preset hot-copy let artists inspect 2&times; macros side-by-side against 1&times; in-game shop/hand parity at 422 FPS.</p>
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="chip">HLSL UI Shaders</span>
+            <span class="chip">1D Shallow-Water PDE</span>
+            <span class="chip">Analytic SDF smin</span>
+            <span class="chip">Layer 28 FOV 20&deg;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- 03 · ECOWATERLAB REAL-TIME POOL BIOMES -->
+    <section class="block" id="ecowater">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">03 &middot; Real-Time Unity 6 URP Rendering</div>
+          <h2>EcoWaterLab — 6 Architectural Pool Biomes &amp; Refractive Caustics</h2>
+          <p class="sec-desc">100% real-time Unity 6 URP renders across six stylized architectural pool environments plus translucent PVC shader studies — profiled at 300 FPS with zero offline raytracing.</p>
+        </div>
+      </div>
+
+      <div class="stage-tabs" id="ecoTabs">
+        <button class="stage-tab active" data-idx="0" type="button">L01 &middot; Poolcore</button>
+        <button class="stage-tab" data-idx="1" type="button">L02 &middot; Roman Bath</button>
+        <button class="stage-tab" data-idx="2" type="button">L03 &middot; Japanese Onsen</button>
+        <button class="stage-tab" data-idx="3" type="button">L04 &middot; Y2K Aqua Slide</button>
+        <button class="stage-tab" data-idx="4" type="button">L05 &middot; Moroccan Day</button>
+        <button class="stage-tab" data-idx="5" type="button">L05 &middot; Moroccan Night</button>
+        <button class="stage-tab" data-idx="6" type="button">L06 &middot; Crimson Hammam</button>
+        <button class="stage-tab" data-idx="7" type="button">Caustics Close-Up</button>
+        <button class="stage-tab" data-idx="8" type="button">PVC Shader Lineup</button>
+      </div>
+
+      <div class="split-2">
+        <div>
+          <div class="media-card">
+            <div class="stage-viewport" id="ecoStageViewport">
+              <img id="ecoStageImg" src="assets/media/eco_live_l01_poolcore.jpg" alt="EcoWaterLab Unity 6 real-time render">
+              <span class="zoom-hint">Click to inspect 1:1 &#8599;</span>
+            </div>
+            <div class="media-bar">
+              <span class="media-bar-title" id="ecoStageTitle">L01 &middot; Pure Poolcore — Cutaway Caustic Water Volume &amp; Glazed Tile Bounce</span>
+              <span class="media-bar-meta" id="ecoStageMeta">Unity 6 URP Real-Time &middot; 300 FPS</span>
+            </div>
+          </div>
+
+          <div class="thumb-strip cols-4" id="ecoThumbs">
+            <button class="thumb-btn active" data-idx="0" type="button"><img src="assets/media/eco_live_l01_poolcore.jpg" alt="L01 Poolcore"><div class="thumb-cap">L01 Poolcore</div></button>
+            <button class="thumb-btn" data-idx="1" type="button"><img src="assets/media/eco_live_l02_roman.jpg" alt="L02 Roman Thermal Bath"><div class="thumb-cap">L02 Roman Bath</div></button>
+            <button class="thumb-btn" data-idx="2" type="button"><img src="assets/media/eco_live_l03_japanese.jpg" alt="L03 Japanese Shoji Onsen"><div class="thumb-cap">L03 Japanese Onsen</div></button>
+            <button class="thumb-btn" data-idx="3" type="button"><img src="assets/media/eco_live_l04_y2k.jpg" alt="L04 Y2K Aqua Slide"><div class="thumb-cap">L04 Y2K Slide</div></button>
+            <button class="thumb-btn" data-idx="4" type="button"><img src="assets/media/eco_live_l05_moroccan_day.jpg" alt="L05 Moroccan Riad Day"><div class="thumb-cap">L05 Moroccan Day</div></button>
+            <button class="thumb-btn" data-idx="5" type="button"><img src="assets/media/eco_live_l05_moroccan_night.jpg" alt="L05 Moroccan Riad Night"><div class="thumb-cap">L05 Moroccan Night</div></button>
+            <button class="thumb-btn" data-idx="6" type="button"><img src="assets/media/eco_live_l06_hammam.jpg" alt="L06 Crimson Hammam"><div class="thumb-cap">L06 Crimson Hammam</div></button>
+            <button class="thumb-btn" data-idx="7" type="button"><img src="assets/media/eco_live_caustic_pool.jpg" alt="Live Caustic Pool Close-Up"><div class="thumb-cap">Caustics Close-Up</div></button>
+          </div>
+        </div>
+
+        <div class="pipe-card">
+          <div class="pipe-head">Real-Time Water &amp; Biome Rendering Pipeline</div>
+          <div class="pipe-steps">
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">01</span>Screen-Space Refraction &amp; Beer-Lambert Depth</div>
+              <p>Samples URP <code>_CameraDepthTexture</code> &amp; <code>_CameraOpaqueTexture</code> to compute true optical water thickness, exponential cyan/emerald absorption, and cutaway glass edge sheen.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">02</span>World-Space Tri-Planar Caustics &amp; Wall Bounce</div>
+              <p>Dual-octave chromatic Voronoi caustics project cleanly onto submerged steps and glazed pool tiles with sun-direction attenuation and night emissive lamp switching.</p>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-step-title"><span class="pipe-num">03</span>Translucent PVC Shader &amp; 300 FPS Profiling</div>
+              <p>Custom inflatable PVC Fresnel + dual-lobe specular shader renders crystal, tinted, and matte float rings cleanly over refracted pool grids inside a tight URP SRP Batcher budget.</p>
+            </div>
+          </div>
+          <div class="media-card" style="cursor:zoom-in;" id="pvcPreviewCard">
+            <img src="assets/media/eco_live_pvc_shaders.jpg" alt="EcoWaterLab Translucent PVC Shader Lineup" style="aspect-ratio:16/9;object-fit:cover;">
+            <div class="media-bar" style="padding:8px 12px;">
+              <span class="media-bar-title" style="font-size:12px;">Live Translucent PVC &amp; Matte Float Shader Study</span>
+              <span class="media-bar-meta" style="font-size:11px;">Click to zoom &#8599;</span>
+            </div>
+          </div>
+          <div class="chip-row">
+            <span class="chip">URP Depth/Opaque Grab</span>
+            <span class="chip">Beer-Lambert</span>
+            <span class="chip">Voronoi Caustics</span>
+            <span class="chip">300 FPS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- 04 · 14 SHIPPED COMMERCIAL TITLES -->
+    <section class="block" id="shipped">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">04 &middot; Commercial Shipping Track Record (2021&ndash;Present)</div>
+          <h2>14 Shipped Commercial Games — Steam &amp; Apple App Store</h2>
+          <p class="sec-desc">Core Client Programmer inside a 3-person Unity client team at True Introvert (Beijing) Technology Co., Ltd. Built combat architectures, hot-update pipelines, SDK integrations, and shipped hybrid-casual iOS launches in as fast as 2 weeks.</p>
+        </div>
+        <a class="pill-btn" href="https://apps.apple.com/us/developer/true-introvert-beijing-technology-co-ltd/id1719932266" target="_blank" rel="noopener">Studio App Store Catalog &#8599;</a>
+      </div>
+
+      <div class="steam-feature">
+        <div class="steam-meta">
+          <div class="sec-tag" style="margin-bottom:3px;">PC Steam Commercial Release &middot; App ID 3085010</div>
+          <h3>Emoji Shooter (表情包射手) — Multi-Track Roguelite Bullet Action</h3>
+          <p>Core client ownership: high-density pooled multi-track projectile combat, 3-choice roguelite synergy buff graph, wave director, save/load serialization, and Steamworks SDK achievements &amp; build release pipeline.</p>
+        </div>
+        <a class="pill-btn primary" href="https://store.steampowered.com/app/3085010/" target="_blank" rel="noopener">View on Steam &#8599;</a>
+      </div>
+
+      <div class="app-grid">
+        <a class="app-card" href="https://apps.apple.com/us/app/rail-combat/id6745559673" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/rail_combat.png" alt="Rail Combat">
+          <div class="app-info">
+            <div class="app-title">Rail Combat</div>
+            <div class="app-sub">iOS v1.0.9 &middot; 9 Live Iterations</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/gb/app/idle-rabbit-shooting-games/id6473819619" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/idle_rabbit.png" alt="Idle Rabbit - Shooting Games">
+          <div class="app-info">
+            <div class="app-title">Idle Rabbit - Shooting Games</div>
+            <div class="app-sub">iOS UK Store &middot; 1,937 Commits</div>
+            <span class="app-link-tag">App Store UK &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/mine-troopers/id6753930444" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/mine_troopers.png" alt="Mine Troopers">
+          <div class="app-info">
+            <div class="app-title">Mine Troopers</div>
+            <div class="app-sub">iOS v1.0.5 &middot; Action Strategy</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/orbit-blasters/id6739048195" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/orbit_blasters.png" alt="Orbit Blasters">
+          <div class="app-info">
+            <div class="app-title">Orbit Blasters</div>
+            <div class="app-sub">iOS v1.0.4 &middot; Arcade Shooter</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/dice-army-pvp/id6756343609" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/dice_army_pvp.png" alt="Dice Army PVP">
+          <div class="app-info">
+            <div class="app-title">Dice Army PVP</div>
+            <div class="app-sub">iOS v1.0.3 &middot; Tactical PvP</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/rail-rumble/id6742537538" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/rail_rumble.png" alt="Rail Rumble">
+          <div class="app-info">
+            <div class="app-title">Rail Rumble</div>
+            <div class="app-sub">iOS v1.03 &middot; Track Defense</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/abyss-rescue/id6747123384" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/abyss_rescue.png" alt="Abyss Rescue">
+          <div class="app-info">
+            <div class="app-title">Abyss Rescue</div>
+            <div class="app-sub">iOS v1.03 &middot; Rescue Action</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/rail-triad/id6751335106" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/rail_triad.png" alt="Rail Triad">
+          <div class="app-info">
+            <div class="app-title">Rail Triad</div>
+            <div class="app-sub">iOS v1.03 &middot; Merge &amp; Combat</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/rail-dash/id6743926068" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/rail_dash.png" alt="Rail Dash">
+          <div class="app-info">
+            <div class="app-title">Rail Dash</div>
+            <div class="app-sub">iOS v1.01 &middot; Train TD Merge</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/composer-block/id6755597644" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/composer_block.png" alt="Composer Block">
+          <div class="app-info">
+            <div class="app-title">Composer Block</div>
+            <div class="app-sub">iOS v1.0.1 &middot; Rhythm Puzzle</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/tetra-tactics/id6752987482" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/tetra_tactics.png" alt="Tetra Tactics">
+          <div class="app-info">
+            <div class="app-title">Tetra Tactics</div>
+            <div class="app-sub">iOS v1.0.1 &middot; Grid Defense</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/mech-arms-pvp-factory/id6759031591" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/mech_arms.png" alt="Mech Arms: PvP Factory">
+          <div class="app-info">
+            <div class="app-title">Mech Arms: PvP Factory</div>
+            <div class="app-sub">iOS v1.0 &middot; Factory PvP</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+        <a class="app-card" href="https://apps.apple.com/us/app/dicefightpvp/id6757741537" target="_blank" rel="noopener">
+          <img class="app-icon" src="assets/icons/dice_fight_pvp.png" alt="DiceFightPVP">
+          <div class="app-info">
+            <div class="app-title">DiceFightPVP</div>
+            <div class="app-sub">iOS v1.0 &middot; Dice Auto-Battler</div>
+            <span class="app-link-tag">App Store &#8599;</span>
+          </div>
+        </a>
+      </div>
+    </section>
+    <!-- 05 · CORE SYSTEMS, PLAYABLE WEBGL & AUTOMATED ASSET TOOLING -->
+    <section class="block" id="systems">
+      <div class="sec-head">
+        <div>
+          <div class="sec-tag">05 &middot; Engine Engineering &amp; Automated Pipelines</div>
+          <h2>Core Systems, Editor Tooling &amp; Automated Asset QA Pipelines</h2>
+          <p class="sec-desc">GPU compute physics, standalone Unity editor tooling, a live Godot 4.6 browser build, and math-gated offline asset pipelines engineered for small-team throughput.</p>
+        </div>
+      </div>
+
+      <div class="sys-grid">
+        <article class="sys-card">
+          <div class="sys-top">
+            <span class="sec-tag" style="margin-bottom:0;">Unity 6 &middot; HLSL Compute</span>
+            <span class="eng-badge">144 / 144 Tests</span>
+          </div>
+          <div class="sys-title">GPU Compute 2D Fluid &amp; Rigid-Body Solver</div>
+          <p class="sys-desc">Custom HLSL Compute Shader simulation with uniform-grid spatial broadphase, deterministic CPU XPBD fallback for headless verification, and a 144-test automated EditMode suite.</p>
+          <div class="sys-foot">
+            <span class="chip">HLSL Compute</span>
+            <span class="chip">CPU XPBD</span>
+            <span class="chip">EditMode Tests</span>
+          </div>
+        </article>
+
+        <article class="sys-card">
+          <div class="sys-top">
+            <span class="sec-tag" style="margin-bottom:0;">Standalone Editor Tool</span>
+            <span class="eng-badge">339 Commits</span>
+          </div>
+          <div class="sys-title">GardenSceneBuilder &middot; Unity 6 Authoring Suite</div>
+          <p class="sys-desc">Purpose-built 3D scene authoring tool featuring terrain-conforming splines, symmetry placement brushes, QEM mesh decimation, SRP Batcher auditing, and deterministic prefab export.</p>
+          <div class="sys-foot">
+            <a class="pill-btn" href="https://github.com/Dorava-Xu/GardenSceneBuilder" target="_blank" rel="noopener">Repository &#8599;</a>
+            <span class="chip">Splines &amp; QEM</span>
+            <span class="chip">SRP Batcher</span>
+          </div>
+        </article>
+
+        <article class="sys-card">
+          <div class="sys-top">
+            <span class="sec-tag" style="margin-bottom:0;">Godot 4.6 &middot; Live Demo</span>
+            <span class="eng-badge">Playable WebGL</span>
+          </div>
+          <div class="sys-title">Chain Crush &middot; Deterministic Puzzle Solver</div>
+          <p class="sys-desc">Lightweight browser-playable puzzle architecture with a deterministic breadth-first cascade solver, live JSON hot-reload level editor, tactile tween feel, and automated Pages CI.</p>
+          <div class="sys-foot">
+            <a class="pill-btn primary" href="https://dorava-xu.github.io/chain-crush-puzzle/" target="_blank" rel="noopener">Play in Browser &#8599;</a>
+            <a class="pill-btn" href="https://github.com/Dorava-Xu/chain-crush-puzzle" target="_blank" rel="noopener">Code &#8599;</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="qa-banner">
+        <div class="qa-head">
+          <div>
+            <div class="sec-tag">Automated Asset Tooling &amp; QA Pipelines</div>
+            <h3 style="font-size:19px;font-weight:700;letter-spacing:-0.015em;margin-top:2px;">Deterministic Geometry, Pixel-Art &amp; Multi-Engine Export Automation</h3>
+          </div>
+          <div class="chip-row" style="margin-top:0;">
+            <span class="chip">Python + CUDA</span>
+            <span class="chip">Headless Blender</span>
+            <span class="chip">AssetPostprocessor</span>
+          </div>
+        </div>
+
+        <div class="qa-grid-3">
+          <div class="qa-step-card">
+            <div class="pipe-step-title"><span class="pipe-num">01</span>CUDA 128&sup3; SDF &amp; Pure-Quad Cleanup</div>
+            <p>Volumetric signed-distance symmetry sculpting paired with automated quad-topology gates (<code>0 tris / 0 ngons / 0 non-manifold</code>) and headless Blender Selected-to-Active normal depth baking.</p>
+          </div>
+          <div class="qa-step-card">
+            <div class="pipe-step-title"><span class="pipe-num">02</span>14-Metric Visual &amp; Spec QA Critic</div>
+            <p>Quantitative silhouette mismatch gates (<code>1 &minus; IoU</code> &amp; P95 edge distance), palette-locked 64&times;64 sprite checks, and 8-direction hard-cel lighting consistency audits before engine import.</p>
+          </div>
+          <div class="qa-step-card">
+            <div class="pipe-step-title"><span class="pipe-num">03</span>Unity &amp; Godot 4 Batch Importers</div>
+            <p>Deterministic export scripts package normal maps, sliced sheets, and metadata directly into Unity <code>AssetPostprocessor</code> prefabs and Godot 4 <code>SpriteFrames</code> with zero manual cleanup churn.</p>
+          </div>
+        </div>
+
+        <div class="qa-note">
+          <strong>Engineering Scope:</strong> Strictly offline, QA-gated prototyping &amp; asset pipeline automation — all gameplay architecture, HLSL shader code, lighting direction, and final shippable look remain 100% human-engineered and owned.
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot-bar">
+      <div><strong>Gerald (Guojie) Xu</strong> &middot; London, UK &middot; Partner Visa (Full Right to Work, No Sponsorship Required)</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="mailto:gdorava@gmail.com">gdorava@gmail.com</a>
+        <a href="https://github.com/Dorava-Xu" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/gerald-guojie-xu-22a07b377/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full resolution image viewer">
+  <div class="lightbox-inner">
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-cap" id="lightboxCap"></div>
+  </div>
+</div>
+<div class="toast" id="toast">Copied gdorava@gmail.com</div>
+<script>
+(function () {
+  const html = document.documentElement;
+  const shell = document.getElementById('arcShell');
+  const sidebar = document.getElementById('arcSidebar');
+  const btnLight = document.getElementById('btnLight');
+  const btnDark = document.getElementById('btnDark');
+  const mobileThemeBtn = document.getElementById('mobileThemeBtn');
+
+  function applyTheme(mode, persist) {
+    const t = mode === 'dark' ? 'dark' : 'light';
+    html.setAttribute('data-theme', t);
+    btnLight.classList.toggle('active', t === 'light');
+    btnDark.classList.toggle('active', t === 'dark');
+    mobileThemeBtn.textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+    if (persist) {
+      try { localStorage.setItem('dorava_arc_theme', t); } catch (e) {}
+    }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const urlTheme = params.get('theme');
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('dorava_arc_theme'); } catch (e) {}
+  applyTheme(urlTheme || savedTheme || 'light', false);
+
+  btnLight.addEventListener('click', () => applyTheme('light', true));
+  btnDark.addEventListener('click', () => applyTheme('dark', true));
+  mobileThemeBtn.addEventListener('click', () => {
+    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+  });
+
+  // Arc Sidebar Collapse + Mobile Drawer
+  document.getElementById('collapseBtn').addEventListener('click', () => {
+    if (window.innerWidth <= 860) {
+      sidebar.classList.remove('mobile-open');
+    } else {
+      shell.classList.toggle('sidebar-collapsed');
+    }
+  });
+  document.getElementById('restoreBtn').addEventListener('click', () => {
+    shell.classList.remove('sidebar-collapsed');
+  });
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    sidebar.classList.toggle('mobile-open');
+  });
+
+  // Scroll-Spy for Arc Space Tabs
+  const navTabs = Array.from(document.querySelectorAll('.arc-tab'));
+  const sections = navTabs.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
+  navTabs.forEach(a => a.addEventListener('click', () => {
+    sidebar.classList.remove('mobile-open');
+    navTabs.forEach(t => t.classList.toggle('active', t === a));
+  }));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(ent => {
+        if (ent.isIntersecting) {
+          navTabs.forEach(t => t.classList.toggle('active', t.dataset.sec === ent.target.id));
+        }
+      });
+    }, { rootMargin: '-22% 0px -62% 0px' });
+    sections.forEach(s => io.observe(s));
+  }
+
+  // Interactive Day <-> Dusk Curtain
+  const curtain = document.getElementById('gardenCurtain');
+  const curtainTop = document.getElementById('gardenCurtainTop');
+  const curtainLine = document.getElementById('gardenCurtainLine');
+  const curtainKnob = document.getElementById('gardenCurtainKnob');
+  let draggingCurtain = false;
+  function setCurtain(clientX) {
+    const r = curtain.getBoundingClientRect();
+    const pct = Math.max(4, Math.min(96, ((clientX - r.left) / r.width) * 100));
+    curtainTop.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    curtainLine.style.left = pct + '%';
+    curtainKnob.style.left = pct + '%';
+  }
+  curtain.addEventListener('pointerdown', (e) => {
+    draggingCurtain = true;
+    curtain.setPointerCapture(e.pointerId);
+    setCurtain(e.clientX);
+  });
+  curtain.addEventListener('pointermove', (e) => { if (draggingCurtain) setCurtain(e.clientX); });
+  curtain.addEventListener('pointerup', () => { draggingCurtain = false; });
+  curtain.addEventListener('pointercancel', () => { draggingCurtain = false; });
+  // Garden UI Shader Lab 5-Tab Interactive Showcase
+  const uiData = [
+    { src: 'assets/media/uishader_01_liquid_coin.jpg', title: '01 · 64-Column Shallow-Water PDE & Xuan-Paper Gold Dust (422 FPS)', meta: 'Live Unity 6 UiShaderLab · Beer-Lambert liquid meniscus + gold-grain charging' },
+    { src: 'assets/media/uishader_02_gold_button.jpg', title: '02 · Volumetric 3D Bevel Gold Button & 1× Shop Card Parity', meta: 'Live Unity 6 UiShaderLab · Interactive press lip depth & specular bevel lighting' },
+    { src: 'assets/media/uishader_03_dew_metaball.jpg', title: '03 · 2D Analytic SDF Dewdrop Metaball Capsule & Fusion Playground', meta: 'Live Unity 6 UiShaderLab · Smooth-min (smin) liquid bridge & magnetic hover tension' },
+    { src: 'assets/media/uishader_04_pearl_card.jpg', title: '04 · 2-Pass 5-Tier Song Porcelain Pearl Card (Layer 28 FOV 20°)', meta: 'Live Unity 6 UiShaderLab · Spectral iridescence & 5 rarity relief patterns (T0–T4)' },
+    { src: 'assets/media/uishader_05_vector_rig.jpg', title: '05 · 28-Layer Spring-Rigged Procedural 2D Vector Characters', meta: 'Live Unity 6 UiShaderLab · Zero third-party packages · 60 FPS spring physics' }
+  ];
+  const uiImg = document.getElementById('uiStageImg');
+  const uiTitle = document.getElementById('uiStageTitle');
+  const uiMeta = document.getElementById('uiStageMeta');
+  const uiTabs = Array.from(document.querySelectorAll('#uiTabs .stage-tab'));
+  const uiThumbs = Array.from(document.querySelectorAll('#uiThumbs .thumb-btn'));
+  function setUiSlide(idx) {
+    const item = uiData[idx] || uiData[0];
+    uiImg.src = item.src;
+    uiTitle.textContent = item.title;
+    uiMeta.textContent = item.meta;
+    uiTabs.forEach((b, i) => b.classList.toggle('active', i === idx));
+    uiThumbs.forEach((b, i) => b.classList.toggle('active', i === idx));
+  }
+  uiTabs.forEach(b => b.addEventListener('click', () => setUiSlide(Number(b.dataset.idx))));
+  uiThumbs.forEach(b => b.addEventListener('click', () => setUiSlide(Number(b.dataset.idx))));
+
+  // EcoWaterLab 9-Shot Real-Time Gallery
+  const ecoData = [
+    { src: 'assets/media/eco_live_l01_poolcore.jpg', title: 'L01 · Pure Poolcore — Cutaway Caustic Water Volume & Glazed Tile Bounce', meta: 'Unity 6 URP Real-Time · 300 FPS' },
+    { src: 'assets/media/eco_live_l02_roman.jpg', title: 'L02 · Roman Thermal Bath — Travertine Colonnade & Warm Sunlit Caustics', meta: 'Unity 6 URP Real-Time · 300 FPS' },
+    { src: 'assets/media/eco_live_l03_japanese.jpg', title: 'L03 · Japanese Shoji Onsen — Cedar Decking, Warm Paper Screens & Steaming Bath', meta: 'Unity 6 URP Real-Time · 300 FPS' },
+    { src: 'assets/media/eco_live_l04_y2k.jpg', title: 'L04 · Y2K Aqua Slide — Chromatic Cyan Reflections & Glossy Slide Geometry', meta: 'Unity 6 URP Real-Time · 300 FPS' },
+    { src: 'assets/media/eco_live_l05_moroccan_day.jpg', title: 'L05 · Moroccan Riad (Day) — Zellige Archways & Courtyard Water Channels', meta: 'Unity 6 URP Real-Time · Daylight Preset' },
+    { src: 'assets/media/eco_live_l05_moroccan_night.jpg', title: 'L05 · Moroccan Riad (Night) — Warm Archway Lanterns & Underwater Glow', meta: 'Unity 6 URP Real-Time · Night Preset' },
+    { src: 'assets/media/eco_live_l06_hammam.jpg', title: 'L06 · Crimson Hammam — Domed Skylight Shafts & Marble Plunge Basin', meta: 'Unity 6 URP Real-Time · 300 FPS' },
+    { src: 'assets/media/eco_live_caustic_pool.jpg', title: 'Caustics Close-Up — Dual-Octave Projected Caustics & Inflatable Floats', meta: 'Unity 6 URP Real-Time · Depth/Opaque Grab' },
+    { src: 'assets/media/eco_live_pvc_shaders.jpg', title: 'PVC Shader Lineup — Translucent Fresnel, Tinted Crystal & Matte Floats', meta: 'Unity 6 URP Real-Time · Custom Translucent HLSL' }
+  ];
+  const ecoImg = document.getElementById('ecoStageImg');
+  const ecoTitle = document.getElementById('ecoStageTitle');
+  const ecoMeta = document.getElementById('ecoStageMeta');
+  const ecoTabs = Array.from(document.querySelectorAll('#ecoTabs .stage-tab'));
+  const ecoThumbs = Array.from(document.querySelectorAll('#ecoThumbs .thumb-btn'));
+  function setEcoSlide(idx) {
+    const item = ecoData[idx] || ecoData[0];
+    ecoImg.src = item.src;
+    ecoTitle.textContent = item.title;
+    ecoMeta.textContent = item.meta;
+    ecoTabs.forEach((b, i) => b.classList.toggle('active', i === idx));
+    ecoThumbs.forEach((b, i) => b.classList.toggle('active', i === idx));
+  }
+  ecoTabs.forEach(b => b.addEventListener('click', () => setEcoSlide(Number(b.dataset.idx))));
+  ecoThumbs.forEach(b => b.addEventListener('click', () => setEcoSlide(Number(b.dataset.idx))));
+
+  // Lightbox Zoom
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightboxImg');
+  const lbCap = document.getElementById('lightboxCap');
+  function openLightbox(src, cap) {
+    lbImg.src = src;
+    lbCap.textContent = cap || '';
+    lb.classList.add('open');
+  }
+  document.getElementById('uiStageViewport').addEventListener('click', () => openLightbox(uiImg.src, uiTitle.textContent));
+  document.getElementById('ecoStageViewport').addEventListener('click', () => openLightbox(ecoImg.src, ecoTitle.textContent));
+  document.getElementById('pvcPreviewCard').addEventListener('click', () => openLightbox('assets/media/eco_live_pvc_shaders.jpg', 'EcoWaterLab — Translucent Fresnel & Matte PVC Float Shader Lineup'));
+  document.querySelectorAll('[data-zoom]').forEach(el => {
+    el.addEventListener('click', () => openLightbox(el.dataset.zoom, el.dataset.cap));
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+  // Copy Email with Fallback
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+  function copyEmail() {
+    const email = 'gdorava@gmail.com';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(() => showToast('Copied ' + email)).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = email;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied ' + email); } catch (e) { showToast(email); }
+      document.body.removeChild(ta);
+    }
+  }
+  document.getElementById('copyEmailPin').addEventListener('click', copyEmail);
+  document.getElementById('copyEmailTop').addEventListener('click', copyEmail);
+
+  // Optional deterministic jump/slide query params for direct deep links
+  const jumpId = params.get('jump');
+  const uiIdx = params.get('ui');
+  const ecoIdx = params.get('eco');
+  if (uiIdx !== null && !isNaN(Number(uiIdx))) setUiSlide(Number(uiIdx));
+  if (ecoIdx !== null && !isNaN(Number(ecoIdx))) setEcoSlide(Number(ecoIdx));
+  if (jumpId) {
+    const target = document.getElementById(jumpId);
+    if (target) {
+      window.addEventListener('load', () => {
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        navTabs.forEach(t => t.classList.toggle('active', t.dataset.sec === jumpId));
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
